@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <title>Ovivahti ja Lämpötilavarmistus</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <main class="kortti">
+        <h1>Älykäs Ovivahti</h1>
+        <p class="alaotsikko">Kapasitiivinen tunnistus + lämpötilavarmistus</p>
+
+        <div class="mittauslaatikko">
+            <p>Oven tila: <span id="tila" class="auki">Haetaan...</span></p>
+            <p>Etäisyys: <strong id="etaisyys">--</strong> cm</p>
+            <hr>
+            <p>Lämpötila: <strong id="lampotila">Odottaa varmistusta...</strong></p>
+        </div>
+
+        <button id="varmistusnappi">Tarkista lämpötila (Varmistus)</button>
+        <p id="nappi-teksti">Paina nappia mitataksesi lämpötilan</p>
+    </main>
+
+    <script>
+        let uusinLampotila = "--";
+        let varmistusTehty = false;
+
+        async function paivitaTiedot() {
+            const vastaus = await fetch('/api/data');
+            const data = await vastaus.json();
+            
+            document.getElementById('etaisyys').innerText = data.etaisyys;
+            uusinLampotila = data.lampotila;
+
+            // Näytetään lämpötila vasta kun nappia on painettu
+            if (varmistusTehty) {
+                document.getElementById('lampotila').innerText = uusinLampotila + " °C";
+            }
+            
+            const tilaElementti = document.getElementById('tila');
+            if (data.etaisyys > 5.0) {
+                tilaElementti.innerText = "OVI AUKI";
+                tilaElementti.style.color = "#d9534f";
+            } else {
+                tilaElementti.innerText = "OVI KIINNI";
+                tilaElementti.style.color = "#28a745";
+            }
+        }
+
+        document.getElementById('varmistusnappi').addEventListener('click', async () => {
+            document.getElementById('nappi-teksti').innerText = "Mitataan anturia...";
+            await fetch('/api/varmista', { method: 'POST' });
+            
+            // Odotetaan 0,3 sekuntia että Pico ehtii mitata uuden arvon
+            setTimeout(() => {
+                varmistusTehty = true;
+                const kello = new Date().toLocaleTimeString('fi-FI');
+                document.getElementById('lampotila').innerText = uusinLampotila + " °C";
+                document.getElementById('nappi-teksti').innerText = "Varmistus mitattu klo " + kello;
+            }, 300);
+        });
+
+        setInterval(paivitaTiedot, 500);
+    </script>
+</body>
+</html>
+
