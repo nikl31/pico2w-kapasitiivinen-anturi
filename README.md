@@ -1,7 +1,9 @@
 # pico2w-kapasitiivinen-anturi
 
 Johdanto ja toimintaperiaate
-Tämä projekti on omatekoinen, kosketukseton kapasitiivinen etäisyysanturi, joka on toteutettu Raspberry Pi Pico 2 W -mikrokontrollerilla ja tavallisella alumiinifoliolla ilman valmiita kaupallisia anturikomponentteja.
+Tämä projekti on omatekoinen, kosketukseton kapasitiivinen etäisyysanturi, joka on toteutettu Raspberry Pi Pico 2 W -mikrokontrollerilla ja tavallisella alumiinifoliolla ilman valmiita kaupallisia anturikomponentteja. Järjestelmää on laajennettu kytkemällä Picon pinniin GP26 analoginen TMP36GZ-lämpötila-anturi, joka toimii manuaalisena varavarmistuksena oven tilan tarkistamiseen. Anturin kytkentä: vasen jalka pinniin 3V3, keskimmäinen jalka pinniin GP26 ja oikea jalka pinniin GND.
+
+Tiedonsiirto ja käyttöliittymä koostuvat tietokoneella toimivasta Python-palvelimesta, SQLite-tietokannasta ja selaimessa avattavasta verkkosivusta. Palvelin lukee Picon lähettämät mittausarvot USB-sarjaportista, tallentaa ne tietokantaan ja näyttää oven tilan reaaliajassa selaimessa. Käyttöliittymän painikkeella käyttäjä voi lähettää Picolle käskyn mitata tuoreen lämpötilan. Tiedonsiirto ja käyttöliittymä koostuvat tietokoneella toimivasta Python-palvelimesta, SQLite-tietokannasta ja selaimessa avattavasta verkkosivusta. Palvelin lukee Picon lähettämät mittausarvot USB-sarjaportista, tallentaa ne tietokantaan ja näyttää oven tilan reaaliajassa selaimessa. Käyttöliittymän painikkeella käyttäjä voi lähettää Picolle käskyn mitata tuoreen lämpötilan.
 
 Mittaus perustuu RC-aikavakioon ja Picon ohjelmoitavaan PIO-yksikköön.
 1. Pico purkaa alumiinifolion varauksen maahan pinnin GP15 kautta.
@@ -15,7 +17,9 @@ Kytkentä ja käyttöönotto
 3. Peitä folio eristekerroksella (paperi tai teippi) oikosulkujen estämiseksi.
 4. Käännä koodi Pico SDK:lla ja lataa -tiedosto Picolle.
 5. Pidä anturin ympäristö tyhjänä ensimmäisen 1 sekunnin ajan käynnistyksestä, jotta automaattinen nollakalibrointi onnistuu.
-6. Avaa sarjaporttimonitori esim. PuTTY tai VS Code Serial Monitor nähdäksesi reaaliaikaiset etäisyyslukemat.
+6. Asenna Pythonin tarvittavat kirjastot komennolla: py -m pip install flask pyserial
+7. Käynnistä taustapalvelin komennolla: py server.py
+8. Avaa verkkosivu selaimessa osoitteessa http://127.0.0.1:5000
 
 Siirtofunktio ja testausraportti
 Anturi kalibroitiin mittaamalla Picon raakalukemaa ($N$, 100 000 mittauskierroksen summa) vakioiduilla etäisyyksillä 0–20 cm:
